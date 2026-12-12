@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
+import sys
 import time
 import random
 from operator import itemgetter
-import sys
 from maps import bild_des_labyrinths, karte
 #from colorama import Fore, Back, Style
 
