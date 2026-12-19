@@ -4,6 +4,7 @@ import time
 import random
 from operator import itemgetter
 from maps import bild_des_labyrinths, karte
+#import fighting
 #from colorama import Fore, Back, Style
 
 runagain_1 = "y"  # ganz von Vorne

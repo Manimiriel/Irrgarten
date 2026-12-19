@@ -11,7 +11,7 @@ class weapon:
         print(self.damage_type)
 
 class monster:
-    def __init__(self, name:str, weapon, health:int, resistance:str|None, damage_multiplier):
+    def __init__(self, name:str, weapon, health:int, resistance:str|None, damage_multiplier:int):
         self.__name = name
         self.__weapon = weapon
         self.__health = health
@@ -35,6 +35,10 @@ class monster:
         total_damage = self.__weapon.damage * self.__damage_multiplier
         target.get_hit(total_damage, self.__weapon.damage_type)
 
+class player(monster):
+    def __init__(self, name: str, weapon, health: int, resistance: str | None, damage_multiplier:int):
+        super().__init__(name, weapon, health, resistance, damage_multiplier)
+
 
 hands = weapon("Hände", 1, "keine")
 sword = weapon("Schwert", 3, "keine")
@@ -44,11 +48,11 @@ skelleton = monster("Skellet", sword, 10, "physical", 1)
 
 print("Wer bist du?")
 choice = input()
-player = monster(choice, hands, 20, None, 1)
+choice = player(choice, hands, 20, "keine", 1)
 
-player.status()
+choice.status()
 skelleton.status()
 
-player.hit(skelleton)
+choice.hit(skelleton)
 
 skelleton.status()
