@@ -4,7 +4,6 @@ import time
 import random
 from operator import itemgetter
 from maps import bild_des_labyrinths, karte
-#import fighting
 #from colorama import Fore, Back, Style
 
 runagain_1 = "y"  # ganz von Vorne
@@ -55,6 +54,86 @@ trinkets_m:list = ["Saphir Ring","Smaragt Ring","Rubin Ring","Diamant Ring","kle
                     "Juwelenbesetzter Dolch","Stein","Schachspiel","stück Mondschein","Sonnenstrahl","Schmetterling","altes Buch",\
                     "funkelnder Stern","Fetzen Magie","Stück buntes Glas"]
 all_trinkets:list = trinkets_f + trinkets_m
+#---------------------------------------------------------------------------------------------------------|
+class equipment:
+    def __init__(self, name:str, slot:str) -> None:
+        self.name = name
+        self.slot = slot
+
+class weapon(equipment):
+    def __init__(self, name:str, slot, damage:int, damage_type:str):
+        super().__init__(name, slot)
+        self.damage = damage
+        self.damage_type = damage_type
+
+    def status(self):
+        print()
+        print(self.name)
+        print(self.damage)
+        print(self.damage_type)
+weapons:dict[str, weapon] = {
+    "hands": weapon("Hände","hand", 1, "physical"),
+    "sword": weapon("Schwert", "hand", 3, "cutting"),
+    "wand of fire": weapon("Stab des Feuers", "hand", 2, "fire"),
+    "wand of ice": weapon("Stab des Eises", "hand", 2, "ice"),
+}
+class magic_ring(equipment): # gives resistance to damage of the element
+    def __init__(self, name: str, slot: str, element:str) -> None:
+        super().__init__(name, slot)
+        self.element = element
+magic_rings:dict[str, magic_ring] = {
+     "Saphir Ring": magic_ring("Saphir Ring", "ring", "ice"),
+     "Rubin Ring": magic_ring("Rubin Ring", "ring", "fire")
+}
+#---------------------------------------------------------------------------------------------------------|
+class monster:
+    def __init__(self, name:str, weapon:weapon, health:int, resistance:str|None, damage_multiplier:int):
+        self._name = name
+        self._weapon = weapon
+        self._health = health
+        self._resistance = resistance
+        self._damage_multiplier = damage_multiplier
+
+    def status(self):
+        print()
+        print(f"Name:       {self._name}")
+        print(f"LP:         {self._health}")
+        print(f"Waffe:      {self._weapon.name}")
+        print(f"Resistenz:  {self._resistance}")
+
+    def get_hit(self, damage, type):
+        end_damage = damage
+        if type == self._resistance:
+            end_damage /= 2
+        self.__health -= end_damage
+
+    def hit(self, target):
+        total_damage = self._weapon.damage * self._damage_multiplier
+        target.get_hit(total_damage, self._weapon.damage_type)
+class player_creation(monster):
+    def __init__(self, name: str, weapon, health: int, resistance: str | None, damage_multiplier: int):
+        super().__init__(name, weapon, health, resistance, damage_multiplier)
+        self.__player_gear:dict = {
+            "ring": None,
+            "head": None,
+            "armor": None,
+            "aura": None
+        }
+
+    def equip(self, item:equipment | weapon):
+        if isinstance(item, weapon):
+            self._weapon = item
+        elif isinstance(item, magic_ring):
+            self.__player_gear[item.slot] = item
+            self._resistance = item.element
+
+
+#---------------------------------------------------------------------------------------------------------|
+def character_creation():
+    global player
+    print("Wer bist du?")
+    choice = input()
+    player = player_creation(choice, weapons["hands"], 10, " ", 1)
 
 #----------------------------------|
 def creating_labyrinth():
@@ -485,10 +564,19 @@ def nothing_found(nummer):
 #----------------------------------|
 
 
+
+
+
+
+
+
+
+
 def start():
     global runagain_1
     while runagain_1 == "y":
         runagain_1 = "n"
+
 
         try:
             introduction_1()
@@ -499,6 +587,7 @@ def start():
             creating_labyrinth()
         except Exception as e:
             print(f"Labyrinth creation is fine except: {e}")
+
 
         introduction_2()
 
